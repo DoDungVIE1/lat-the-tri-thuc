@@ -1,0 +1,1268 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lật Thẻ Tri Thức — Tuổi Trẻ & Tổ Quốc</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = { darkMode: ["class", "[data-theme=\"dark\"]"] };
+  </script>
+  <style>
+    :root {
+      --background: #fbf7f0;
+      --card: #ffffff;
+      --border: #e7dcc8;
+      --foreground: #1f1a14;
+      --muted-foreground: #6b5e4c;
+    }
+    [data-theme="dark"] {
+      --background: #171310;
+      --card: #221c17;
+      --border: #3d332a;
+      --foreground: #f7f1e7;
+      --muted-foreground: #b8aa96;
+    }
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+  </style>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      min-height: 100vh;
+    }
+
+    /* 3D Flip Card */
+    .card-scene {
+      perspective: 1100px;
+    }
+
+    .card-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transform-style: preserve-3d;
+      transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .card-scene:not(.is-answered):hover .card-inner {
+      transform: translateY(-4px) scale(1.015);
+    }
+
+    .card-scene.is-flipped .card-inner {
+      transform: rotateY(180deg);
+    }
+
+    .card-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      border-radius: 1rem;
+      overflow: hidden;
+    }
+
+    .card-back {
+      transform: rotateY(180deg);
+    }
+
+    /* Heritage card cover pattern */
+    .heritage-cover {
+      background:
+        radial-gradient(circle at 20% 15%, rgba(251, 191, 36, 0.24), transparent 45%),
+        radial-gradient(circle at 85% 88%, rgba(245, 158, 11, 0.20), transparent 42%),
+        linear-gradient(145deg, #991b1b 0%, #b91c1c 48%, #7f1d1d 100%);
+      border: 1.5px solid rgba(251, 191, 36, 0.55);
+      box-shadow: 0 10px 24px -10px rgba(127, 29, 29, 0.45);
+    }
+
+    .heritage-cover::before {
+      content: "";
+      position: absolute;
+      inset: 7px;
+      border-radius: 0.65rem;
+      border: 1px dashed rgba(253, 224, 71, 0.38);
+      pointer-events: none;
+    }
+
+    .heritage-cover-alt {
+      background:
+        radial-gradient(circle at 80% 15%, rgba(251, 191, 36, 0.22), transparent 45%),
+        radial-gradient(circle at 15% 85%, rgba(251, 191, 36, 0.16), transparent 42%),
+        linear-gradient(145deg, #9a3412 0%, #b45309 52%, #78350f 100%);
+      border: 1.5px solid rgba(253, 224, 71, 0.5);
+      box-shadow: 0 10px 24px -10px rgba(120, 53, 15, 0.42);
+    }
+
+    .heritage-cover-alt::before {
+      content: "";
+      position: absolute;
+      inset: 7px;
+      border-radius: 0.65rem;
+      border: 1px dashed rgba(253, 224, 71, 0.35);
+      pointer-events: none;
+    }
+
+    /* Subtle star watermark */
+    .star-badge {
+      width: 44px;
+      height: 44px;
+      display: grid;
+      place-items: center;
+      border-radius: 9999px;
+      background: rgba(254, 243, 199, 0.16);
+      border: 1px solid rgba(253, 224, 71, 0.48);
+    }
+
+    /* Modal reveal */
+    @keyframes modalIn {
+      from {
+        opacity: 0;
+        transform: translateY(14px) scale(0.97);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .modal-animate {
+      animation: modalIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes infoReveal {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .info-reveal {
+      animation: infoReveal 0.35s ease-out forwards;
+    }
+
+    /* Confetti canvas */
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 60;
+    }
+
+    /* Option button states */
+    .option-btn {
+      transition: transform 0.14s ease, border-color 0.18s ease, background-color 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .option-btn:not(:disabled):hover {
+      transform: translateY(-1px);
+      border-color: #d97706;
+    }
+
+    .option-correct {
+      background-color: rgba(22, 163, 74, 0.14) !important;
+      border-color: #16a34a !important;
+      color: var(--foreground) !important;
+    }
+
+    .option-wrong {
+      background-color: rgba(220, 38, 38, 0.13) !important;
+      border-color: #dc2626 !important;
+      color: var(--foreground) !important;
+    }
+
+    .option-dimmed {
+      opacity: 0.56;
+    }
+
+    /* Progress bar shimmer */
+    .progress-fill {
+      background: linear-gradient(90deg, #b91c1c, #d97706, #eab308);
+      transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Custom subtle scrollbar inside modal */
+    .modal-scroll::-webkit-scrollbar {
+      width: 6px;
+    }
+    .modal-scroll::-webkit-scrollbar-thumb {
+      background: var(--border);
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0">
+  <canvas id="confetti-canvas"></canvas>
+
+  <div class="max-w-6xl mx-auto px-4 sm:px-6 py-5 sm:py-7 space-y-5">
+    <!-- Header -->
+    <header class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 sm:p-5 shadow-sm">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <div class="flex items-start gap-3.5 min-w-0">
+          <div class="shrink-0 w-12 h-12 rounded-xl flex items-center justify-center shadow-sm" style="background: linear-gradient(135deg, #b91c1c, #991b1b); border: 1px solid rgba(251,191,36,0.5);">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="#fde047" aria-hidden="true">
+              <path d="M12 2l2.9 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l7.1-1.01L12 2z"/>
+            </svg>
+          </div>
+          <div class="min-w-0">
+            <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-[var(--foreground)] leading-snug">
+              Lật Thẻ Tri Thức: Tuổi Trẻ &amp; Tổ Quốc
+            </h1>
+            <p class="text-xs sm:text-sm text-[var(--muted-foreground)] mt-1">
+              Hoạt động trải nghiệm • Yêu nước · Tự hào dân tộc · Trách nhiệm với cộng đồng
+            </p>
+          </div>
+        </div>
+
+        <!-- Top Controls -->
+        <div class="flex flex-wrap items-center gap-2 shrink-0">
+          <button id="mode-toggle" type="button" class="px-3 py-2 rounded-xl text-xs font-semibold border border-[var(--border)] bg-[var(--background)] hover:border-amber-500 transition flex items-center gap-1.5 cursor-pointer">
+            <span id="mode-label">Chế độ: 4 Tổ</span>
+          </button>
+          <button id="theme-toggle" type="button" class="px-3 py-2 rounded-xl text-xs font-semibold border border-[var(--border)] bg-[var(--background)] hover:border-amber-500 transition flex items-center gap-1.5 cursor-pointer" title="Đổi giao diện sáng/tối">
+            <span id="theme-icon" aria-hidden="true">🌙</span>
+            <span id="theme-label">Tối</span>
+          </button>
+          <button id="sound-toggle" type="button" class="px-3 py-2 rounded-xl text-xs font-semibold border border-[var(--border)] bg-[var(--background)] hover:border-amber-500 transition flex items-center gap-1.5 cursor-pointer" title="Bật/tắt âm thanh">
+            <span id="sound-icon" aria-hidden="true">🔊</span>
+            <span id="sound-label">Âm thanh</span>
+          </button>
+          <button id="shuffle-btn" type="button" class="px-3 py-2 rounded-xl text-xs font-semibold border border-[var(--border)] bg-[var(--background)] hover:border-amber-500 transition flex items-center gap-1.5 cursor-pointer" title="Xáo trộn thứ tự câu hỏi và chơi lại">
+            <span aria-hidden="true">🔀</span>
+            <span>Xáo trộn</span>
+          </button>
+          <button id="reset-btn" type="button" class="px-3 py-2 rounded-xl text-xs font-semibold text-amber-950 transition flex items-center gap-1.5 cursor-pointer hover:brightness-95" style="background: linear-gradient(135deg, #fbbf24, #f59e0b);">
+            <span aria-hidden="true">↺</span>
+            <span>Chơi lại</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Progress bar & quick stats -->
+      <div class="mt-4 pt-3.5 border-t border-[var(--border)] flex flex-col sm:flex-row sm:items-center gap-3">
+        <div class="flex-1 min-w-0">
+          <div class="flex items-center justify-between text-xs mb-1.5">
+            <span class="font-medium text-[var(--muted-foreground)]">Tiến độ tiết học</span>
+            <span id="progress-text" class="font-bold tabular-nums text-[var(--foreground)]">0 / 10 thẻ</span>
+          </div>
+          <div class="h-2.5 w-full rounded-full bg-[var(--background)] border border-[var(--border)] overflow-hidden">
+            <div id="progress-bar" class="progress-fill h-full rounded-full" style="width: 0%;"></div>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 shrink-0">
+          <div class="px-3 py-1.5 rounded-xl bg-[var(--background)] border border-[var(--border)] text-xs flex items-center gap-1.5">
+            <span class="text-[var(--muted-foreground)]">Đúng:</span>
+            <span id="correct-count" class="font-bold tabular-nums text-emerald-600 dark:text-emerald-400">0</span>
+          </div>
+          <div class="px-3 py-1.5 rounded-xl bg-[var(--background)] border border-[var(--border)] text-xs flex items-center gap-1.5">
+            <span class="text-[var(--muted-foreground)]">Tổng điểm:</span>
+            <span id="total-score" class="font-bold tabular-nums text-amber-600 dark:text-amber-400">0</span>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Team Scoreboard -->
+    <section id="team-panel" class="grid grid-cols-2 lg:grid-cols-4 gap-3" aria-label="Bảng điểm các tổ">
+      <!-- Populated by JS -->
+    </section>
+
+    <!-- Game Tip -->
+    <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--muted-foreground)] px-1">
+      <p id="turn-hint">Chọn một thẻ số để mở câu hỏi. Sau khi trả lời các câu lịch sử, web sẽ hiện thêm thông tin liên quan.</p>
+      <div class="flex items-center gap-3">
+        <span class="inline-flex items-center gap-1.5">
+          <span class="w-2.5 h-2.5 rounded-full" style="background:#b91c1c;"></span>
+          Lịch sử &amp; Thực tế
+        </span>
+        <span class="inline-flex items-center gap-1.5">
+          <span class="w-2.5 h-2.5 rounded-full" style="background:#b45309;"></span>
+          Tình huống
+        </span>
+      </div>
+    </div>
+
+    <!-- 5x2 Flip Card Grid -->
+    <main id="card-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3.5 sm:gap-4" aria-label="Danh sách 10 thẻ câu hỏi">
+      <!-- Populated by JS -->
+    </main>
+
+    <!-- Summary Banner (shown when all 10 cards answered) -->
+    <section id="summary-banner" class="hidden bg-[var(--card)] border border-[var(--border)] rounded-2xl p-5 sm:p-6 text-center space-y-3 shadow-sm">
+      <div class="inline-flex items-center justify-center w-14 h-14 rounded-full mx-auto" style="background: rgba(245, 158, 11, 0.16); border: 1.5px solid #f59e0b;">
+        <span class="text-2xl" aria-hidden="true">🏆</span>
+      </div>
+      <h2 id="summary-title" class="text-xl sm:text-2xl font-bold text-[var(--foreground)]">Hoàn thành cả 10 thẻ câu hỏi!</h2>
+      <p id="summary-subtitle" class="text-sm text-[var(--muted-foreground)] max-w-xl mx-auto leading-relaxed"></p>
+      <div id="summary-teams" class="hidden pt-2 flex flex-wrap justify-center gap-2.5"></div>
+      <div class="pt-2 flex flex-wrap items-center justify-center gap-2.5">
+        <button id="summary-shuffle-btn" type="button" class="px-4 py-2.5 rounded-xl text-sm font-semibold border border-[var(--border)] bg-[var(--background)] hover:border-amber-500 transition cursor-pointer">
+          🔀 Xáo trộn &amp; chơi lượt mới
+        </button>
+        <button id="summary-reset-btn" type="button" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-amber-950 transition cursor-pointer hover:brightness-95" style="background: linear-gradient(135deg, #fbbf24, #f59e0b);">
+          ↺ Chơi lại từ đầu
+        </button>
+      </div>
+    </section>
+
+    <footer class="text-center text-xs text-[var(--muted-foreground)] pb-2">
+      Gợi ý cho lớp: Có thể bấm phím <kbd class="px-1.5 py-0.5 rounded border border-[var(--border)] bg-[var(--card)] font-mono">A</kbd>–<kbd class="px-1.5 py-0.5 rounded border border-[var(--border)] bg-[var(--card)] font-mono">D</kbd> để chọn đáp án nhanh và bấm lại thẻ đã lật để xem lại kiến thức lịch sử.
+    </footer>
+  </div>
+
+  <!-- Question Modal -->
+  <div id="question-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5" role="dialog" aria-modal="true" aria-labelledby="modal-question-text">
+    <!-- Backdrop -->
+    <div id="modal-backdrop" class="absolute inset-0 bg-black/60 backdrop-blur-[2px]"></div>
+
+    <!-- Modal Card -->
+    <div class="modal-animate relative w-full max-w-2xl max-h-[92vh] flex flex-col bg-[var(--card)] border border-[var(--border)] rounded-2xl shadow-2xl overflow-hidden">
+      <!-- Top Bar -->
+      <div class="px-4 sm:px-6 py-3.5 border-b border-[var(--border)] flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2 min-w-0">
+          <span id="modal-card-num" class="px-2.5 py-1 rounded-lg text-xs font-bold text-amber-50 shrink-0" style="background:#b91c1c;">
+            Thẻ 01
+          </span>
+          <span id="modal-category" class="px-2.5 py-1 rounded-lg text-xs font-semibold border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] truncate">
+            Câu nói lịch sử
+          </span>
+          <span id="modal-team-chip" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/35 shrink-0">
+            Tổ 1
+          </span>
+        </div>
+
+        <div class="flex items-center gap-2 shrink-0">
+          <div id="timer-box" class="flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-[var(--border)] bg-[var(--background)] text-xs font-mono font-bold tabular-nums">
+            <span aria-hidden="true">⏱</span>
+            <span id="timer-display">30s</span>
+            <button id="timer-toggle" type="button" class="ml-1 text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer" title="Tạm dừng / tiếp tục đồng hồ">
+              ⏸
+            </button>
+          </div>
+          <button id="modal-close-btn" type="button" class="w-8 h-8 rounded-lg flex items-center justify-center border border-[var(--border)] bg-[var(--background)] hover:border-amber-500 text-sm cursor-pointer" title="Đóng cửa sổ">
+            ✕
+          </button>
+        </div>
+      </div>
+
+      <!-- Timer progress bar -->
+      <div class="h-1 w-full bg-[var(--background)] overflow-hidden">
+        <div id="timer-bar" class="h-full transition-all duration-300" style="width: 100%; background: linear-gradient(90deg, #16a34a, #eab308);"></div>
+      </div>
+
+      <!-- Scrollable Body -->
+      <div class="modal-scroll overflow-y-auto p-4 sm:p-6 space-y-5">
+        <h2 id="modal-question-text" class="text-base sm:text-xl font-bold leading-relaxed text-[var(--foreground)]"></h2>
+
+        <!-- Options -->
+        <div id="modal-options" class="grid grid-cols-1 gap-2.5"></div>
+
+        <!-- Feedback Banner -->
+        <div id="modal-feedback" class="hidden rounded-xl p-3.5 border text-sm font-semibold flex items-center gap-2.5"></div>
+
+        <!-- Historical / Practical Expanded Info -->
+        <div id="modal-extra-info" class="hidden info-reveal rounded-2xl p-4 sm:p-5 border" style="background: rgba(245, 158, 11, 0.09); border-color: rgba(217, 119, 6, 0.42);">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+            <h3 id="extra-info-title" class="text-sm font-bold flex items-center gap-2 text-amber-800 dark:text-amber-300">
+              <span aria-hidden="true">📜</span>
+              Thông tin lịch sử liên quan
+            </h3>
+            <span id="extra-info-tag" class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-500/20 text-amber-900 dark:text-amber-200"></span>
+          </div>
+          <p id="extra-info-body" class="text-sm leading-relaxed text-[var(--foreground)]"></p>
+        </div>
+      </div>
+
+      <!-- Footer -->
+      <div class="px-4 sm:px-6 py-3.5 border-t border-[var(--border)] bg-[var(--background)] flex flex-wrap items-center justify-between gap-2">
+        <p id="modal-footer-hint" class="text-xs text-[var(--muted-foreground)]">
+          Chọn một đáp án để kiểm tra kết quả.
+        </p>
+        <div class="flex items-center gap-2 ml-auto">
+          <button id="modal-done-btn" type="button" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold border border-[var(--border)] bg-[var(--card)] hover:border-amber-500 transition cursor-pointer">
+            Quay lại bảng thẻ
+          </button>
+          <button id="modal-next-btn" type="button" class="hidden px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-amber-950 transition cursor-pointer hover:brightness-95" style="background: linear-gradient(135deg, #fbbf24, #f59e0b);">
+            Thẻ tiếp theo →
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ==============================
+    // 1. DỮ LIỆU 10 CÂU HỎI ĐÃ DUYỆT
+    // ==============================
+    const BASE_QUESTIONS = [
+      {
+        id: 1,
+        type: "history",
+        category: "Câu nói lịch sử",
+        shortTitle: "Câu nói về công dựng nước & giữ nước",
+        question: 'Ai là người nói câu: “Các vua Hùng đã có công dựng nước, Bác cháu ta phải cùng nhau giữ lấy nước”?',
+        options: [
+          "Đại tướng Võ Nguyên Giáp",
+          "Chủ tịch Hồ Chí Minh",
+          "Tổng Bí thư Trần Phú",
+          "Chủ tịch Tôn Đức Thắng"
+        ],
+        correctIndex: 1,
+        infoTitle: "Thông tin lịch sử liên quan",
+        infoTag: "19/9/1954 • Đền Giếng, Phú Thọ",
+        infoBody: "Chủ tịch Hồ Chí Minh căn dặn câu nói này vào ngày 19/9/1954 tại Đền Giếng (khu di tích Đền Hùng, Phú Thọ) khi gặp gỡ cán bộ, chiến sĩ Đại đoàn quân Tiên Phong (Sư đoàn 308) trước khi đơn vị tiến về tiếp quản Thủ đô Hà Nội. Câu nói trở thành lời nhắc nhở thiêng liêng cho mọi thế hệ người Việt về trách nhiệm giữ gìn non sông."
+      },
+      {
+        id: 2,
+        type: "history",
+        category: "Sự kiện lịch sử",
+        shortTitle: "Chiến thắng ngày 7/5/1954",
+        question: 'Chiến thắng nào của quân và dân ta ngày 7/5/1954 được đánh giá là “lừng lẫy năm châu, chấn động địa cầu”?',
+        options: [
+          "Chiến thắng Bạch Đằng",
+          "Chiến dịch Biên giới Thu - Đông",
+          "Chiến thắng Điện Biên Phủ",
+          "Chiến dịch Hồ Chí Minh"
+        ],
+        correctIndex: 2,
+        infoTitle: "Thông tin lịch sử liên quan",
+        infoTag: "13/3 – 7/5/1954 • 56 ngày đêm",
+        infoBody: "Chiến dịch Điện Biên Phủ diễn ra trong 56 ngày đêm (13/3 – 7/5/1954), buộc thực dân Pháp phải ký Hiệp định Giơ-ne-vơ (21/7/1954), lập lại hòa bình ở Đông Dương. Trong chiến dịch này, hàng vạn thanh niên, học sinh và dân công hỏa tuyến đã không quản gian khổ mở đường, kéo pháo, tiếp tế lương thực cho mặt trận."
+      },
+      {
+        id: 3,
+        type: "history",
+        category: "Câu nói lịch sử & tuổi trẻ",
+        shortTitle: "Bài thơ “Không có việc gì khó”",
+        question: 'Bốn câu thơ “Không có việc gì khó / Chỉ sợ lòng không bền / Đào núi và lấp biển / Quyết chí ắt làm nên” được Bác Hồ viết tặng lực lượng nào?',
+        options: [
+          "Học sinh miền Nam tập kết",
+          "Thanh niên xung phong",
+          "Bộ đội Hải quân",
+          "Giáo viên vùng cao"
+        ],
+        correctIndex: 1,
+        infoTitle: "Thông tin lịch sử liên quan",
+        infoTag: "1951 • Bắc Kạn",
+        infoBody: "Bác Hồ viết bài thơ này năm 1951 tại Bắc Kạn khi đến thăm Liên đội Thanh niên xung phong đang làm nhiệm vụ sửa chữa đường giao thông phục vụ kháng chiến. Bốn câu thơ ngắn gọn đã tiếp thêm ý chí bền bỉ, tinh thần tiên phong vượt khó cho tuổi trẻ Việt Nam trong cả chiến tranh lẫn học tập, lao động hôm nay."
+      },
+      {
+        id: 4,
+        type: "history",
+        category: "Câu nói lịch sử",
+        shortTitle: "“Ham muốn tột bậc” của Bác Hồ",
+        question: 'Trong câu nói nổi tiếng của Bác Hồ (1/1946), “ham muốn tột bậc” của Người gồm những điều gì?',
+        options: [
+          "Đất nước giàu nhất châu Á, quân đội mạnh nhất thế giới",
+          "Nước ta hoàn toàn độc lập, dân ta hoàn toàn tự do, đồng bào ai cũng có cơm ăn áo mặc, ai cũng được học hành",
+          "Xây dựng thật nhiều công trình lớn ngay lập tức",
+          "Mở rộng giao thương với tất cả các nước phương Tây"
+        ],
+        correctIndex: 1,
+        infoTitle: "Thông tin lịch sử liên quan",
+        infoTag: "Tháng 1/1946 • Hà Nội",
+        infoBody: "Bác Hồ chia sẻ điều này khi trả lời phỏng vấn các nhà báo nước ngoài tháng 1/1946, giữa lúc nước Việt Nam Dân chủ Cộng hòa mới ra đời và phải đối mặt cùng lúc với “giặc đói, giặc dốt, giặc ngoại xâm”. Đó là khát vọng giản dị nhưng lớn lao về độc lập dân tộc gắn liền với ấm no, hạnh phúc và quyền học tập của nhân dân."
+      },
+      {
+        id: 5,
+        type: "history",
+        category: "Lịch sử & biểu tượng quốc gia",
+        shortTitle: "Tác giả bài Tiến quân ca",
+        question: 'Bài “Tiến quân ca” (Quốc ca Việt Nam) do nhạc sĩ nào sáng tác?',
+        options: [
+          "Phạm Tuyên",
+          "Lưu Hữu Phước",
+          "Văn Cao",
+          "Hoàng Vân"
+        ],
+        correctIndex: 2,
+        infoTitle: "Thông tin lịch sử liên quan",
+        infoTag: "Cuối năm 1944 • Quốc ca Việt Nam",
+        infoBody: "Nhạc sĩ Văn Cao sáng tác “Tiến quân ca” vào cuối năm 1944 tại Hà Nội. Bài hát được in trên báo Độc Lập, vang lên hào hùng trong Cách mạng Tháng Tám năm 1945 và được Quốc hội khóa I chính thức chọn làm Quốc ca Việt Nam năm 1946. Đứng nghiêm trang và hát rõ Quốc ca mỗi sáng thứ Hai là cách thể hiện niềm tự hào dân tộc gần gũi nhất."
+      },
+      {
+        id: 6,
+        type: "history",
+        category: "Ngày lễ & vai trò tuổi trẻ",
+        shortTitle: "Ý nghĩa ngày 26/3 hàng năm",
+        question: "Ngày 26/3 hàng năm ở Việt Nam là ngày kỷ niệm gì?",
+        options: [
+          "Ngày Thành lập Đội Thiếu niên Tiền phong Hồ Chí Minh",
+          "Ngày Thành lập Đoàn Thanh niên Cộng sản Hồ Chí Minh",
+          "Ngày Học sinh – Sinh viên Việt Nam",
+          "Ngày Nhà giáo Việt Nam"
+        ],
+        correctIndex: 1,
+        infoTitle: "Thông tin lịch sử liên quan",
+        infoTag: "26/3/1931 • Tháng Thanh niên",
+        infoBody: "Đoàn Thanh niên Cộng sản Hồ Chí Minh được thành lập ngày 26/3/1931. Từ năm 2004, tháng 3 hàng năm được chọn là Tháng Thanh niên với nhiều hoạt động thiết thực như bảo vệ môi trường, trồng cây xanh, tình nguyện vì cộng đồng và hỗ trợ học sinh khó khăn."
+      },
+      {
+        id: 7,
+        type: "history",
+        category: "Kiến thức thực tế – chủ quyền",
+        shortTitle: "Hoàng Sa & Trường Sa",
+        question: "Hai quần đảo Hoàng Sa và Trường Sa của Việt Nam hiện lần lượt thuộc đơn vị hành chính cấp tỉnh/thành phố nào?",
+        options: [
+          "Quảng Nam và Bình Định",
+          "TP. Đà Nẵng và tỉnh Khánh Hòa",
+          "Thừa Thiên Huế và Phú Yên",
+          "TP. Hải Phòng và tỉnh Quảng Ninh"
+        ],
+        correctIndex: 1,
+        infoTitle: "Thông tin lịch sử & chủ quyền",
+        infoTag: "Biển đảo Việt Nam",
+        infoBody: "Việt Nam có đầy đủ cơ sở lịch sử và pháp lý khẳng định chủ quyền đối với hai quần đảo Hoàng Sa (thuộc TP. Đà Nẵng) và Trường Sa (thuộc tỉnh Khánh Hòa). Hiểu biết đúng về địa lý, lịch sử biển đảo là nền tảng thiết thực thể hiện lòng yêu nước và trách nhiệm công dân của học sinh."
+      },
+      {
+        id: 8,
+        type: "situation",
+        category: "Tình huống – mạng xã hội",
+        shortTitle: "Xử lý bản đồ sai lệch trên mạng",
+        question: "Khi lướt mạng xã hội, bạn thấy một bài đăng chia sẻ bản đồ Việt Nam nhưng vẽ thiếu quần đảo Hoàng Sa, Trường Sa. Bạn nên xử lý thế nào?",
+        options: [
+          "Bấm thích và chia sẻ lại để hỏi mọi người",
+          "Bình luận chửi bới, công kích người đăng",
+          "Không chia sẻ tiếp, kiểm chứng nguồn tin chính thống, báo cáo (report) nội dung sai lệch hoặc nhắc nhở lịch sự và báo thầy cô nếu cần",
+          "Lờ đi vì nghĩ không liên quan đến mình"
+        ],
+        correctIndex: 2,
+        infoTitle: "Góc bài học thực tế",
+        infoTag: "Công dân số có trách nhiệm",
+        infoBody: "Trên không gian mạng, giữ thái độ bình tĩnh, văn minh và không tiếp tay lan truyền thông tin sai lệch là hành động bảo vệ chủ quyền và hình ảnh đất nước rất thiết thực. Nếu gặp nội dung đáng ngờ hoặc quy mô lớn, học sinh nên trao đổi với thầy cô hoặc cha mẹ."
+      },
+      {
+        id: 9,
+        type: "situation",
+        category: "Tình huống – di tích lịch sử",
+        shortTitle: "Ứng xử khi tham quan di tích",
+        question: "Khi lớp đi tham quan một khu di tích lịch sử, có bạn định khắc tên lên tường để “lưu kỷ niệm” và vứt chai nhựa ra bãi cỏ. Cách xử lý phù hợp nhất của bạn là gì?",
+        options: [
+          "Khắc tên cùng bạn cho vui",
+          "Quay video đăng lên mạng để chê trách bạn",
+          "Nhẹ nhàng nhắc bạn dừng lại để bảo vệ di tích, rủ cả nhóm gom rác bỏ đúng nơi quy định và chụp ảnh tập thể thay thế",
+          "Để ban quản lý khu di tích tự dọn dẹp"
+        ],
+        correctIndex: 2,
+        infoTitle: "Góc bài học thực tế",
+        infoTag: "Giữ gìn di sản dân tộc",
+        infoBody: "Di tích lịch sử là nơi lưu giữ ký ức và niềm tự hào của cả dân tộc. Góp ý chân thành, khéo léo giúp bạn nhận ra vấn đề mà không làm mất đoàn kết lớp, đồng thời rèn cho mỗi người thói quen giữ gìn cảnh quan chung."
+      },
+      {
+        id: 10,
+        type: "situation",
+        category: "Tình huống – cộng đồng",
+        shortTitle: "Quyên góp sách cho học sinh vùng lũ",
+        question: "Trường phát động quyên góp sách vở cũ ủng hộ học sinh vùng lũ, nhưng một số bạn trong lớp định mang sách rách nát cho đủ số lượng hoặc không muốn tham gia. Nếu là bạn trong lớp, bạn sẽ làm gì?",
+        options: [
+          "Giải thích ý nghĩa của việc chia sẻ tử tế, rủ các bạn chọn lọc sách còn dùng tốt, bọc lại gọn gàng và cùng lớp tham gia",
+          "Kệ các bạn, chỉ làm phần của mình",
+          "Cũng mang vài quyển vở bỏ đi cho xong nghĩa vụ",
+          "Đề nghị lớp bỏ qua hoạt động này để khỏi mất thời gian"
+        ],
+        correctIndex: 0,
+        infoTitle: "Góc bài học thực tế",
+        infoTag: "Tương thân tương ái",
+        infoBody: "Đóng góp cho cộng đồng không nằm ở hình thức hay số lượng, mà ở sự tôn trọng và tấm lòng chân thành. Những quyển sách sạch đẹp, dùng tốt sẽ thực sự tiếp sức cho các bạn học sinh đang gặp khó khăn sớm trở lại trường học."
+      }
+    ];
+
+    const LETTERS = ["A", "B", "C", "D"];
+    const TEAM_COLORS = [
+      { name: "Tổ 1", accent: "#dc2626", bg: "rgba(220,38,38,0.12)" },
+      { name: "Tổ 2", accent: "#2563eb", bg: "rgba(37,99,235,0.12)" },
+      { name: "Tổ 3", accent: "#16a34a", bg: "rgba(22,163,74,0.12)" },
+      { name: "Tổ 4", accent: "#d97706", bg: "rgba(217,119,6,0.12)" }
+    ];
+
+    // ==============================
+    // 2. TRẠNG THÁI TRÒ CHƠI
+    // ==============================
+    let state = {
+      cards: [],
+      teamMode: true,
+      teams: TEAM_COLORS.map((t, i) => ({ id: i, name: t.name, score: 0 })),
+      activeTeam: 0,
+      soundOn: true,
+      currentCardPos: null, // index in state.cards
+      timerSeconds: 30,
+      timerRunning: false,
+      timerId: null
+    };
+
+    // ==============================
+    // 3. ÂM THANH (WEB AUDIO API)
+    // ==============================
+    let audioCtx = null;
+    function getAudioCtx() {
+      if (!audioCtx) {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (Ctx) audioCtx = new Ctx();
+      }
+      return audioCtx;
+    }
+
+    function playTone(freq, duration, type = "sine", delay = 0, gainVal = 0.08) {
+      if (!state.soundOn) return;
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      if (ctx.state === "suspended") ctx.resume().catch(() => {});
+
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, ctx.currentTime + delay);
+
+      gain.gain.setValueAtTime(0.0001, ctx.currentTime + delay);
+      gain.gain.exponentialRampToValueAtTime(gainVal, ctx.currentTime + delay + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + delay + duration);
+
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(ctx.currentTime + delay);
+      osc.stop(ctx.currentTime + delay + duration + 0.03);
+    }
+
+    function soundFlip() {
+      playTone(390, 0.09, "triangle", 0, 0.06);
+      playTone(520, 0.1, "triangle", 0.05, 0.05);
+    }
+
+    function soundCorrect() {
+      playTone(523.25, 0.14, "sine", 0, 0.09);
+      playTone(659.25, 0.14, "sine", 0.1, 0.09);
+      playTone(783.99, 0.28, "triangle", 0.2, 0.1);
+    }
+
+    function soundWrong() {
+      playTone(280, 0.18, "sawtooth", 0, 0.045);
+      playTone(220, 0.26, "sawtooth", 0.12, 0.04);
+    }
+
+    function soundFanfare() {
+      playTone(523.25, 0.15, "triangle", 0, 0.08);
+      playTone(659.25, 0.15, "triangle", 0.12, 0.08);
+      playTone(783.99, 0.15, "triangle", 0.24, 0.08);
+      playTone(1046.5, 0.42, "triangle", 0.36, 0.1);
+    }
+
+    // ==============================
+    // 4. CONFETTI NHẸ NHÀNG
+    // ==============================
+    const confettiCanvas = document.getElementById("confetti-canvas");
+    const cCtx = confettiCanvas.getContext("2d");
+    let particles = [];
+    let confettiRaf = null;
+
+    function resizeConfetti() {
+      confettiCanvas.width = window.innerWidth;
+      confettiCanvas.height = window.innerHeight;
+    }
+    window.addEventListener("resize", resizeConfetti);
+    resizeConfetti();
+
+    function launchConfetti(count = 42) {
+      const palette = ["#f59e0b", "#fbbf24", "#dc2626", "#16a34a", "#3b82f6", "#fde047"];
+      const cx = window.innerWidth / 2;
+      const cy = window.innerHeight * 0.34;
+      for (let i = 0; i < count; i++) {
+        const angle = Math.random() * Math.PI * 2;
+        const speed = 3 + Math.random() * 6.5;
+        particles.push({
+          x: cx + (Math.random() - 0.5) * 140,
+          y: cy + (Math.random() - 0.5) * 40,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed - 3.5,
+          size: 5 + Math.random() * 5,
+          color: palette[Math.floor(Math.random() * palette.length)],
+          rot: Math.random() * Math.PI,
+          vrot: (Math.random() - 0.5) * 0.2,
+          life: 65 + Math.random() * 35
+        });
+      }
+      if (!confettiRaf) animateConfetti();
+    }
+
+    function animateConfetti() {
+      cCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+      particles.forEach((p) => {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.16;
+        p.rot += p.vrot;
+        p.life -= 1;
+        cCtx.save();
+        cCtx.translate(p.x, p.y);
+        cCtx.rotate(p.rot);
+        cCtx.globalAlpha = Math.max(0, Math.min(1, p.life / 35));
+        cCtx.fillStyle = p.color;
+        cCtx.fillRect(-p.size / 2, -p.size / 3, p.size, p.size * 0.65);
+        cCtx.restore();
+      });
+      particles = particles.filter((p) => p.life > 0);
+      if (particles.length > 0) {
+        confettiRaf = requestAnimationFrame(animateConfetti);
+      } else {
+        confettiRaf = null;
+        cCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+      }
+    }
+
+    // ==============================
+    // 5. KHỞI TẠO & RENDER
+    // ==============================
+    function initCards(shuffle = false) {
+      const list = BASE_QUESTIONS.map((q) => ({
+        ...q,
+        answered: false,
+        selectedIndex: null,
+        isCorrect: false,
+        answeredByTeam: null
+      }));
+      if (shuffle) {
+        for (let i = list.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [list[i], list[j]] = [list[j], list[i]];
+        }
+      }
+      state.cards = list;
+    }
+
+    function resetGame(shuffle = false) {
+      stopTimer();
+      closeModal(true);
+      initCards(shuffle);
+      state.teams.forEach((t) => (t.score = 0));
+      state.activeTeam = 0;
+      renderAll();
+    }
+
+    function renderAll() {
+      renderHeaderStats();
+      renderTeamPanel();
+      renderGrid();
+      renderSummary();
+    }
+
+    function renderHeaderStats() {
+      const answeredCount = state.cards.filter((c) => c.answered).length;
+      const correctCount = state.cards.filter((c) => c.isCorrect).length;
+      const totalScore = state.teamMode
+        ? state.teams.reduce((sum, t) => sum + t.score, 0)
+        : correctCount * 10;
+
+      document.getElementById("progress-text").textContent = `${answeredCount} / ${state.cards.length} thẻ`;
+      document.getElementById("progress-bar").style.width = `${(answeredCount / state.cards.length) * 100}%`;
+      document.getElementById("correct-count").textContent = String(correctCount);
+      document.getElementById("total-score").textContent = String(totalScore);
+      document.getElementById("mode-label").textContent = state.teamMode ? "Chế độ: 4 Tổ" : "Chế độ: Cá nhân";
+
+      const turnHint = document.getElementById("turn-hint");
+      if (answeredCount === state.cards.length) {
+        turnHint.textContent = "Đã mở hết 10 thẻ! Bấm vào từng thẻ bất kỳ để xem lại câu hỏi và thông tin lịch sử.";
+      } else if (state.teamMode) {
+        turnHint.textContent = `Đang đến lượt ${state.teams[state.activeTeam].name}. Bấm chọn một thẻ số để mở câu hỏi (+10 điểm / câu đúng).`;
+      } else {
+        turnHint.textContent = "Chọn một thẻ số để mở câu hỏi. Sau khi trả lời các câu lịch sử, web sẽ hiện thêm thông tin liên quan.";
+      }
+    }
+
+    function renderTeamPanel() {
+      const panel = document.getElementById("team-panel");
+      if (!state.teamMode) {
+        panel.classList.add("hidden");
+        return;
+      }
+      panel.classList.remove("hidden");
+      panel.innerHTML = state.teams
+        .map((team, idx) => {
+          const meta = TEAM_COLORS[idx];
+          const isActive = idx === state.activeTeam;
+          return `
+            <div
+              class="rounded-2xl p-3 border transition flex items-center justify-between gap-2 cursor-pointer bg-[var(--card)]"
+              style="border-color: ${isActive ? meta.accent : "var(--border)"}; box-shadow: ${isActive ? `0 0 0 2px ${meta.bg}` : "none"};"
+              data-team-select="${idx}"
+            >
+              <div class="flex items-center gap-2.5 min-w-0">
+                <span class="w-3 h-3 rounded-full shrink-0" style="background:${meta.accent};"></span>
+                <div class="min-w-0">
+                  <div class="text-sm font-bold text-[var(--foreground)] flex items-center gap-1.5">
+                    <span>${team.name}</span>
+                    ${isActive ? `<span class="text-xs font-semibold px-1.5 py-0.5 rounded-md" style="background:${meta.bg}; color:${meta.accent};">Lượt</span>` : ""}
+                  </div>
+                  <div class="text-xs font-bold tabular-nums text-[var(--muted-foreground)]">${team.score} điểm</div>
+                </div>
+              </div>
+              <div class="flex items-center gap-1 shrink-0">
+                <button type="button" data-team-adjust="${idx}" data-delta="-5" class="w-7 h-7 rounded-lg border border-[var(--border)] bg-[var(--background)] hover:border-amber-500 text-xs font-bold cursor-pointer" title="Trừ 5 điểm">−5</button>
+                <button type="button" data-team-adjust="${idx}" data-delta="5" class="w-7 h-7 rounded-lg border border-[var(--border)] bg-[var(--background)] hover:border-amber-500 text-xs font-bold cursor-pointer" title="Cộng 5 điểm thưởng">+5</button>
+              </div>
+            </div>
+          `;
+        })
+        .join("");
+
+      panel.querySelectorAll("[data-team-select]").forEach((el) => {
+        el.addEventListener("click", (e) => {
+          if (e.target.closest("[data-team-adjust]")) return;
+          state.activeTeam = Number(el.dataset.teamSelect);
+          renderHeaderStats();
+          renderTeamPanel();
+        });
+      });
+
+      panel.querySelectorAll("[data-team-adjust]").forEach((btn) => {
+        btn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          const id = Number(btn.dataset.teamAdjust);
+          const delta = Number(btn.dataset.delta);
+          state.teams[id].score = Math.max(0, state.teams[id].score + delta);
+          renderHeaderStats();
+          renderTeamPanel();
+          renderSummary();
+        });
+      });
+    }
+
+    function renderGrid() {
+      const grid = document.getElementById("card-grid");
+      grid.innerHTML = state.cards
+        .map((card, pos) => {
+          const num = String(pos + 1).padStart(2, "0");
+          const isSituation = card.type === "situation";
+          const coverClass = isSituation ? "heritage-cover-alt" : "heritage-cover";
+          const tagLabel = isSituation ? "Tình huống" : (card.category.includes("chủ quyền") ? "Thực tế" : "Lịch sử");
+
+          const statusBadge = card.isCorrect
+            ? `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/35">✓ Đúng</span>`
+            : `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-red-500/15 text-red-700 dark:text-red-300 border border-red-500/35">✕ Chưa đúng</span>`;
+
+          const teamLabel = card.answeredByTeam !== null && state.teamMode
+            ? `<span class="text-xs text-[var(--muted-foreground)] font-medium">${state.teams[card.answeredByTeam].name}</span>`
+            : `<span class="text-xs text-[var(--muted-foreground)]">Xem lại</span>`;
+
+          return `
+            <button
+              type="button"
+              class="card-scene ${card.answered ? "is-flipped is-answered" : ""} w-full h-44 sm:h-48 text-left cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 rounded-2xl"
+              data-card-pos="${pos}"
+              aria-label="Thẻ ${num} - ${card.answered ? "Đã trả lời, bấm để xem lại" : "Bấm để mở câu hỏi"}"
+            >
+              <div class="card-inner">
+                <!-- Face Down (Front) -->
+                <div class="card-face ${coverClass} p-4 flex flex-col items-center justify-between text-center">
+                  <div class="w-full flex items-center justify-between text-xs font-semibold" style="color: rgba(254, 243, 199, 0.85);">
+                    <span>${tagLabel}</span>
+                    <span aria-hidden="true">★</span>
+                  </div>
+
+                  <div class="flex flex-col items-center gap-2">
+                    <div class="star-badge">
+                      <span class="text-lg font-extrabold tracking-tight" style="color:#fef08a;">${num}</span>
+                    </div>
+                    <span class="text-xs font-medium" style="color: rgba(255,251,235,0.92);">Bấm để lật thẻ</span>
+                  </div>
+
+                  <div class="text-xs font-semibold px-2.5 py-0.5 rounded-full" style="background: rgba(0,0,0,0.22); color: #fde68a;">
+                    Câu ${num}
+                  </div>
+                </div>
+
+                <!-- Face Up (Back - Answered) -->
+                <div class="card-face card-back bg-[var(--card)] border p-3.5 flex flex-col justify-between shadow-sm" style="border-color: ${card.isCorrect ? "rgba(22,163,74,0.5)" : "rgba(220,38,38,0.45)"};">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="text-xs font-bold tabular-nums text-[var(--muted-foreground)]">Thẻ ${num}</span>
+                    ${statusBadge}
+                  </div>
+
+                  <div class="text-sm font-semibold leading-snug text-[var(--foreground)] line-clamp-3">
+                    ${card.shortTitle}
+                  </div>
+
+                  <div class="flex items-center justify-between pt-2 border-t border-[var(--border)]">
+                    ${teamLabel}
+                    <span class="text-xs font-semibold text-amber-600 dark:text-amber-400">Xem info →</span>
+                  </div>
+                </div>
+              </div>
+            </button>
+          `;
+        })
+        .join("");
+
+      grid.querySelectorAll("[data-card-pos]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const pos = Number(btn.dataset.cardPos);
+          openCard(pos);
+        });
+      });
+    }
+
+    function renderSummary() {
+      const banner = document.getElementById("summary-banner");
+      const allDone = state.cards.every((c) => c.answered);
+      if (!allDone) {
+        banner.classList.add("hidden");
+        return;
+      }
+
+      const correctCount = state.cards.filter((c) => c.isCorrect).length;
+      banner.classList.remove("hidden");
+
+      const subtitle = document.getElementById("summary-subtitle");
+      subtitle.textContent = `Cả lớp đã trả lời đúng ${correctCount}/10 câu hỏi. Hy vọng qua những câu chuyện lịch sử và tình huống thực tế, các bạn thêm tự hào về dân tộc và có những việc làm thiết thực cho cộng đồng!`;
+
+      const summaryTeams = document.getElementById("summary-teams");
+      if (state.teamMode) {
+        summaryTeams.classList.remove("hidden");
+        const maxScore = Math.max(...state.teams.map((t) => t.score));
+        summaryTeams.innerHTML = state.teams
+          .map((t, idx) => {
+            const isWin = t.score === maxScore && maxScore > 0;
+            const meta = TEAM_COLORS[idx];
+            return `
+              <div class="px-3.5 py-2 rounded-xl border text-xs sm:text-sm font-semibold flex items-center gap-2 bg-[var(--background)]" style="border-color:${isWin ? "#f59e0b" : "var(--border)"};">
+                <span class="w-2.5 h-2.5 rounded-full" style="background:${meta.accent};"></span>
+                <span>${t.name}: <strong class="tabular-nums">${t.score} điểm</strong></span>
+                ${isWin ? `<span aria-label="Hạng nhất">🥇</span>` : ""}
+              </div>
+            `;
+          })
+          .join("");
+      } else {
+        summaryTeams.classList.add("hidden");
+      }
+    }
+
+    // ==============================
+    // 6. ĐỒNG HỒ ĐẾM NGƯỢC
+    // ==============================
+    function startTimer() {
+      stopTimer();
+      state.timerSeconds = 30;
+      state.timerRunning = true;
+      updateTimerUI();
+
+      state.timerId = setInterval(() => {
+        if (!state.timerRunning) return;
+        state.timerSeconds = Math.max(0, state.timerSeconds - 1);
+        updateTimerUI();
+        if (state.timerSeconds === 0) {
+          stopTimer();
+          document.getElementById("modal-footer-hint").textContent = "Hết giờ suy nghĩ! Bạn vẫn có thể chọn đáp án để chốt câu hỏi.";
+        }
+      }, 1000);
+    }
+
+    function stopTimer() {
+      state.timerRunning = false;
+      if (state.timerId) {
+        clearInterval(state.timerId);
+        state.timerId = null;
+      }
+    }
+
+    function updateTimerUI() {
+      const display = document.getElementById("timer-display");
+      const bar = document.getElementById("timer-bar");
+      const toggle = document.getElementById("timer-toggle");
+      display.textContent = `${state.timerSeconds}s`;
+      toggle.textContent = state.timerRunning ? "⏸" : "▶";
+      const pct = (state.timerSeconds / 30) * 100;
+      bar.style.width = `${pct}%`;
+      if (state.timerSeconds <= 10) {
+        bar.style.background = "linear-gradient(90deg, #dc2626, #f97316)";
+      } else {
+        bar.style.background = "linear-gradient(90deg, #16a34a, #eab308)";
+      }
+    }
+
+    // ==============================
+    // 7. MỞ / ĐÓNG MODAL & CHẤM ĐIỂM
+    // ==============================
+    function openCard(pos) {
+      soundFlip();
+      state.currentCardPos = pos;
+      const card = state.cards[pos];
+      const num = String(pos + 1).padStart(2, "0");
+
+      document.getElementById("modal-card-num").textContent = `Thẻ ${num}`;
+      document.getElementById("modal-category").textContent = card.category;
+      document.getElementById("modal-question-text").textContent = card.question;
+
+      const teamChip = document.getElementById("modal-team-chip");
+      if (state.teamMode) {
+        teamChip.classList.remove("hidden");
+        const teamIdx = card.answeredByTeam !== null ? card.answeredByTeam : state.activeTeam;
+        teamChip.textContent = state.teams[teamIdx].name;
+      } else {
+        teamChip.classList.add("hidden");
+      }
+
+      const timerBox = document.getElementById("timer-box");
+      if (card.answered) {
+        stopTimer();
+        timerBox.classList.add("hidden");
+        document.getElementById("timer-bar").style.width = "100%";
+        document.getElementById("timer-bar").style.background = card.isCorrect ? "#16a34a" : "#dc2626";
+      } else {
+        timerBox.classList.remove("hidden");
+        startTimer();
+      }
+
+      renderModalOptions(card);
+      renderModalFeedbackAndInfo(card);
+      updateModalFooter(card);
+
+      document.getElementById("question-modal").classList.remove("hidden");
+      document.body.style.overflow = "hidden";
+    }
+
+    function renderModalOptions(card) {
+      const container = document.getElementById("modal-options");
+      container.innerHTML = card.options
+        .map((optText, idx) => {
+          let extraClass = "";
+          let statusMark = "";
+          if (card.answered) {
+            if (idx === card.correctIndex) {
+              extraClass = "option-correct";
+              statusMark = `<span class="shrink-0 text-emerald-600 dark:text-emerald-400 font-bold text-sm">✓</span>`;
+            } else if (idx === card.selectedIndex && !card.isCorrect) {
+              extraClass = "option-wrong";
+              statusMark = `<span class="shrink-0 text-red-600 dark:text-red-400 font-bold text-sm">✕</span>`;
+            } else {
+              extraClass = "option-dimmed";
+            }
+          }
+
+          return `
+            <button
+              type="button"
+              data-opt-idx="${idx}"
+              ${card.answered ? "disabled" : ""}
+              class="option-btn ${extraClass} w-full text-left px-4 py-3 rounded-xl border border-[var(--border)] bg-[var(--background)] flex items-start gap-3 ${card.answered ? "cursor-default" : "cursor-pointer"}"
+            >
+              <span class="shrink-0 w-7 h-7 rounded-lg flex items-center justify-center text-xs font-bold border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] mt-0.5">
+                ${LETTERS[idx]}
+              </span>
+              <span class="flex-1 text-sm sm:text-base leading-snug text-[var(--foreground)]">${optText}</span>
+              ${statusMark}
+            </button>
+          `;
+        })
+        .join("");
+
+      if (!card.answered) {
+        container.querySelectorAll("[data-opt-idx]").forEach((btn) => {
+          btn.addEventListener("click", () => selectAnswer(Number(btn.dataset.optIdx)));
+        });
+      }
+    }
+
+    function renderModalFeedbackAndInfo(card) {
+      const fb = document.getElementById("modal-feedback");
+      const info = document.getElementById("modal-extra-info");
+
+      if (!card.answered) {
+        fb.classList.add("hidden");
+        info.classList.add("hidden");
+        return;
+      }
+
+      fb.classList.remove("hidden");
+      if (card.isCorrect) {
+        fb.style.background = "rgba(22, 163, 74, 0.12)";
+        fb.style.borderColor = "rgba(22, 163, 74, 0.45)";
+        fb.innerHTML = `<span class="text-lg" aria-hidden="true">🎉</span><span class="text-emerald-700 dark:text-emerald-300">Chính xác! ${state.teamMode && card.answeredByTeam !== null ? `${state.teams[card.answeredByTeam].name} được +10 điểm.` : "Bạn được +10 điểm."}</span>`;
+      } else {
+        fb.style.background = "rgba(220, 38, 38, 0.1)";
+        fb.style.borderColor = "rgba(220, 38, 38, 0.4)";
+        fb.innerHTML = `<span class="text-lg" aria-hidden="true">💡</span><span class="text-red-700 dark:text-red-300">Chưa chính xác. Đáp án đúng là <strong>${LETTERS[card.correctIndex]}</strong>.</span>`;
+      }
+
+      info.classList.remove("hidden");
+      document.getElementById("extra-info-title").innerHTML = `<span aria-hidden="true">${card.type === "history" ? "📜" : "🌱"}</span> ${card.infoTitle}`;
+      document.getElementById("extra-info-tag").textContent = card.infoTag;
+      document.getElementById("extra-info-body").textContent = card.infoBody;
+    }
+
+    function updateModalFooter(card) {
+      const hint = document.getElementById("modal-footer-hint");
+      const nextBtn = document.getElementById("modal-next-btn");
+      const hasUnanswered = state.cards.some((c) => !c.answered);
+
+      if (!card.answered) {
+        hint.textContent = "Chọn một đáp án để kiểm tra kết quả và xem thông tin mở rộng.";
+        nextBtn.classList.add("hidden");
+      } else {
+        hint.textContent = card.type === "history"
+          ? "Đã hiển thị thông tin lịch sử liên quan phía trên."
+          : "Đã hiển thị góc bài học thực tế phía trên.";
+        if (hasUnanswered) {
+          nextBtn.classList.remove("hidden");
+        } else {
+          nextBtn.classList.add("hidden");
+        }
+      }
+    }
+
+    function selectAnswer(idx) {
+      if (state.currentCardPos === null) return;
+      const card = state.cards[state.currentCardPos];
+      if (card.answered) return;
+
+      stopTimer();
+      card.answered = true;
+      card.selectedIndex = idx;
+      card.isCorrect = idx === card.correctIndex;
+      card.answeredByTeam = state.teamMode ? state.activeTeam : null;
+
+      if (card.isCorrect) {
+        soundCorrect();
+        launchConfetti(40);
+        if (state.teamMode) {
+          state.teams[state.activeTeam].score += 10;
+        }
+      } else {
+        soundWrong();
+      }
+
+      // Advance team turn automatically after answering
+      if (state.teamMode) {
+        state.activeTeam = (state.activeTeam + 1) % state.teams.length;
+      }
+
+      document.getElementById("timer-box").classList.add("hidden");
+      document.getElementById("timer-bar").style.width = "100%";
+      document.getElementById("timer-bar").style.background = card.isCorrect ? "#16a34a" : "#dc2626";
+
+      renderModalOptions(card);
+      renderModalFeedbackAndInfo(card);
+      updateModalFooter(card);
+      renderAll();
+
+      // Celebrate when all 10 cards are completed
+      if (state.cards.every((c) => c.answered)) {
+        setTimeout(() => {
+          soundFanfare();
+          launchConfetti(75);
+        }, 450);
+      }
+    }
+
+    function closeModal(force = false) {
+      stopTimer();
+      document.getElementById("question-modal").classList.add("hidden");
+      document.body.style.overflow = "";
+      state.currentCardPos = null;
+      if (!force) {
+        renderAll();
+      }
+    }
+
+    function openNextUnanswered() {
+      const start = state.currentCardPos !== null ? state.currentCardPos + 1 : 0;
+      for (let offset = 0; offset < state.cards.length; offset++) {
+        const idx = (start + offset) % state.cards.length;
+        if (!state.cards[idx].answered) {
+          openCard(idx);
+          return;
+        }
+      }
+      closeModal();
+    }
+
+    // ==============================
+    // 8. SỰ KIỆN NÚT & PHÍM TẮT
+    // ==============================
+    document.getElementById("mode-toggle").addEventListener("click", () => {
+      state.teamMode = !state.teamMode;
+      renderAll();
+    });
+
+    document.getElementById("sound-toggle").addEventListener("click", () => {
+      state.soundOn = !state.soundOn;
+      document.getElementById("sound-icon").textContent = state.soundOn ? "🔊" : "🔇";
+      document.getElementById("sound-label").textContent = state.soundOn ? "Âm thanh" : "Tắt tiếng";
+    });
+
+    document.getElementById("shuffle-btn").addEventListener("click", () => resetGame(true));
+    document.getElementById("reset-btn").addEventListener("click", () => resetGame(false));
+    document.getElementById("summary-shuffle-btn").addEventListener("click", () => resetGame(true));
+    document.getElementById("summary-reset-btn").addEventListener("click", () => resetGame(false));
+
+    document.getElementById("modal-close-btn").addEventListener("click", () => closeModal());
+    document.getElementById("modal-done-btn").addEventListener("click", () => closeModal());
+    document.getElementById("modal-backdrop").addEventListener("click", () => closeModal());
+    document.getElementById("modal-next-btn").addEventListener("click", () => openNextUnanswered());
+
+    document.getElementById("timer-toggle").addEventListener("click", () => {
+      if (state.timerSeconds === 0) return;
+      state.timerRunning = !state.timerRunning;
+      updateTimerUI();
+    });
+
+    document.addEventListener("keydown", (e) => {
+      const modalOpen = !document.getElementById("question-modal").classList.contains("hidden");
+      if (!modalOpen) return;
+
+      if (e.key === "Escape") {
+        closeModal();
+        return;
+      }
+
+      const key = e.key.toLowerCase();
+      const keyMap = { a: 0, b: 1, c: 2, d: 3, "1": 0, "2": 1, "3": 2, "4": 3 };
+      if (key in keyMap && state.currentCardPos !== null) {
+        const card = state.cards[state.currentCardPos];
+        if (!card.answered) {
+          selectAnswer(keyMap[key]);
+        }
+      }
+    });
+
+
+    // Theme toggle (standalone browser support)
+    const themeBtn = document.getElementById("theme-toggle");
+    const themeIcon = document.getElementById("theme-icon");
+    const themeLabel = document.getElementById("theme-label");
+    function applyTheme(mode) {
+      if (mode === "dark") {
+        document.documentElement.setAttribute("data-theme", "dark");
+        themeIcon.textContent = "☀️";
+        themeLabel.textContent = "Sáng";
+      } else {
+        document.documentElement.removeAttribute("data-theme");
+        themeIcon.textContent = "🌙";
+        themeLabel.textContent = "Tối";
+      }
+      try { localStorage.setItem("lt_theme", mode); } catch (_) {}
+    }
+    try {
+      const saved = localStorage.getItem("lt_theme");
+      if (saved === "dark") applyTheme("dark");
+    } catch (_) {}
+    themeBtn.addEventListener("click", () => {
+      const isDark = document.documentElement.getAttribute("data-theme") === "dark";
+      applyTheme(isDark ? "light" : "dark");
+    });
+
+    // Khởi động lần đầu
+    initCards(false);
+    renderAll();
+  </script>
+</body>
+</html>
